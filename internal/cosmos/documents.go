@@ -152,6 +152,34 @@ func BulkUpsert(ctx context.Context, container *azcosmos.ContainerClient, docs [
 	return successCount, firstErr
 }
 
+// ReadDocuments reads all documents from a container matching the given query.
+// It collects all pages into a single slice and returns them. Used for filtered
+// scrub queries where the full set is needed in memory.
+func ReadDocuments(ctx context.Context, container *azcosmos.ContainerClient, query string, pkPath string) ([][]byte, error) {
+	pk := azcosmos.NewPartitionKeyBool(true)
+	queryOpts := &azcosmos.QueryOptions{
+		QueryParameters: []azcosmos.QueryParameter{},
+	}
+
+	pager := container.NewQueryItemsPager(query, pk, queryOpts)
+
+	var allDocs [][]byte
+	for pager.More() {
+		page, err := pager.NextPage(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("reading documents page: %w", err)
+		}
+		allDocs = append(allDocs, page.Items...)
+	}
+
+	logger.Info().
+		Int("count", len(allDocs)).
+		Str("query", query).
+		Msg("read documents")
+
+	return allDocs, nil
+}
+
 // extractPartitionKey extracts the partition key value from a JSON document
 // using the given partition key path (e.g., "/partitionKey" or "/address/zipCode").
 // It returns the appropriate azcosmos.PartitionKey based on the JSON value type.
