@@ -1,0 +1,28 @@
+source:
+  endpoint: "https://source-account.documents.azure.com:443/"
+  key: "your-source-account-key"
+  database: "SourceDB"
+  collection: "SourceCollection"
+
+target:
+  endpoint: "https://target-account.documents.azure.com:443/"
+  key: "your-target-account-key"
+  database: "TargetDB"
+  collection: "TargetCollection"
+  throughput_ru: 10000
+
+options:
+  copy_documents: true
+  copy_stored_procedures: true
+  copy_udfs: true
+  copy_triggers: true
+  copy_indexing_policy: true
+  copy_partition_key: true
+  scrubbing_required: false
+
+performance:
+  read_batch_size: 3500
+  write_batch_size: 9000
+  write_concurrency: 10
+  migration_throughput_ru: 10000
+  rest_throughput_ru: 1100

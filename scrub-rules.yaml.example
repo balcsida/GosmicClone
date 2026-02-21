@@ -1,0 +1,30 @@
+rules:
+  - id: 1
+    filter: ""
+    property: "c.Person.Email"
+    type: "single_value"
+    value: "redacted@example.com"
+
+  - id: 2
+    filter: ""
+    property: "c.Person.Phone"
+    type: "null_value"
+    value: ""
+
+  - id: 3
+    filter: ""
+    property: "c.Person.Name"
+    type: "shuffle"
+    value: ""
+
+  - id: 4
+    filter: "c.type = 'sensitive'"
+    property: "c.Person.SSN"
+    type: "partial_mask_left"
+    value: "XXX"
+
+  - id: 5
+    filter: "c.type = 'sensitive'"
+    property: "c.Person.CreditCard"
+    type: "partial_mask_right"
+    value: "XXXX"
